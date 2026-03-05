@@ -1,0 +1,525 @@
+<!DOCTYPE html>
+<html lang="ms" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>S & A: Our Promised Place</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Anime-esque Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@300;700&family=Shippori+Mincho:wght@400;700&family=Yuji+Syuku&family=Montserrat:wght@200;500;800&display=swap" rel="stylesheet">
+    
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'sky-blue': '#4A90E2',
+                        'twilight-purple': '#6B5B95',
+                        'sunset-orange': '#FF7F50',
+                        'star-gold': '#F7D794',
+                    },
+                    fontFamily: {
+                        'jp-serif': ['"Shippori Mincho"', 'serif'],
+                        'jp-brush': ['"Yuji Syuku"', 'serif'],
+                        'display': ['"Montserrat"', 'sans-serif'],
+                        'body': ['"Noto Sans JP"', 'sans-serif'],
+                    },
+                    animation: {
+                        'shimmer': 'shimmer 3s infinite',
+                        'wind': 'wind 15s ease-in-out infinite',
+                        'pulse-slow': 'pulse 4s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                        'float': 'float 6s ease-in-out infinite',
+                        'fall': 'fall 10s linear infinite',
+                        'spin-slow': 'spin 8s linear infinite',
+                    },
+                    keyframes: {
+                        shimmer: {
+                            '0%, 100%': { opacity: 0.5, transform: 'scale(1)' },
+                            '50%': { opacity: 1, transform: 'scale(1.1)' },
+                        },
+                        wind: {
+                            '0%, 100%': { transform: 'translateX(-5%)' },
+                            '50%': { transform: 'translateX(5%)' },
+                        },
+                        float: {
+                            '0%, 100%': { transform: 'translateY(0)' },
+                            '50%': { transform: 'translateY(-20px)' },
+                        },
+                        fall: {
+                            '0%': { transform: 'translateY(-10vh) translateX(0) rotate(0deg)', opacity: 0 },
+                            '10%': { opacity: 0.8 },
+                            '90%': { opacity: 0.8 },
+                            '100%': { transform: 'translateY(110vh) translateX(100px) rotate(360deg)', opacity: 0 },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* --- CINEMATIC OPENING --- */
+        .curtain-container {
+            position: fixed;
+            inset: 0;
+            z-index: 200;
+            display: flex;
+            flex-direction: column;
+            background: #000;
+            transition: opacity 1.5s ease;
+        }
+
+        .curtain-panel {
+            flex: 1;
+            background: linear-gradient(45deg, #1a1a2e, #16213e);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: transform 1.8s cubic-bezier(0.85, 0, 0.15, 1);
+        }
+
+        .doors-open .curtain-top { transform: translateY(-100%); }
+        .doors-open .curtain-bottom { transform: translateY(100%); }
+        .doors-open .curtain-container { opacity: 0; pointer-events: none; }
+
+        /* --- ANIME SKY GRADIENT --- */
+        .anime-bg {
+            position: fixed;
+            inset: 0;
+            background: linear-gradient(to bottom, #1e3c72, #2a5298, #f39c12, #d35400);
+            background-size: 100% 400%;
+            animation: skyTransition 20s infinite alternate;
+            z-index: -2;
+        }
+
+        @keyframes skyTransition {
+            0% { background-position: 0% 0%; }
+            100% { background-position: 0% 100%; }
+        }
+
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.37);
+        }
+
+        /* --- SAKURA PETALS --- */
+        .petal {
+            position: fixed;
+            background-color: #ffb7c5;
+            border-radius: 150% 0 150% 0;
+            z-index: -1;
+            pointer-events: none;
+        }
+
+        /* --- LENS FLARE --- */
+        .lens-flare {
+            position: fixed;
+            top: 10%;
+            left: 10%;
+            width: 300px;
+            height: 300px;
+            background: radial-gradient(circle, rgba(255,255,255,0.4) 0%, rgba(255,255,255,0) 70%);
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: -1;
+            filter: blur(40px);
+        }
+
+        /* --- SCROLLING TEXT EFFECT --- */
+        .kanji-bg {
+            position: absolute;
+            font-family: 'Yuji Syuku', serif;
+            writing-mode: vertical-rl;
+            font-size: 15vh;
+            color: rgba(255, 255, 255, 0.03);
+            white-space: nowrap;
+            top: 0;
+            right: 5%;
+            user-select: none;
+            pointer-events: none;
+        }
+
+        /* Cinematic Gallery Scroller */
+        .film-strip {
+            mask-image: linear-gradient(to right, transparent, black 15%, black 85%, transparent);
+        }
+
+        .custom-scrollbar::-webkit-scrollbar { width: 4px; }
+        .custom-scrollbar::-webkit-scrollbar-track { background: rgba(0,0,0,0.1); }
+        .custom-scrollbar::-webkit-scrollbar-thumb { background: #F7D794; border-radius: 10px; }
+        
+        /* Modal Animation */
+        .modal-active { opacity: 1 !important; visibility: visible !important; transform: scale(1) !important; }
+    </style>
+</head>
+<body class="text-white font-body selection:bg-sunset-orange overflow-x-hidden">
+
+    <!-- Background Layers -->
+    <div class="anime-bg"></div>
+    <div id="petal-container"></div>
+    <div class="lens-flare animate-pulse-slow"></div>
+    <div class="fixed inset-0 bg-black/20 z-[-1]"></div>
+
+    <!-- Background Music -->
+    <audio id="bg-music" loop>
+        <source src="lagusatushaf.mp3" type="audio/mpeg">
+    </audio>
+
+    <!-- Music Control UI -->
+    <div class="fixed top-6 right-6 z-[100] flex items-center gap-4">
+        <div class="hidden md:block glass-panel px-4 py-2 rounded-full overflow-hidden">
+            <div class="flex items-center gap-3">
+                <div class="w-2 h-2 bg-star-gold rounded-full animate-ping"></div>
+                <p class="text-[10px] font-display tracking-widest text-star-gold whitespace-nowrap uppercase">Now Playing: Nandemonaiya</p>
+            </div>
+        </div>
+        <button id="music-toggle" class="group relative flex items-center justify-center w-12 h-12 glass-panel rounded-full hover:scale-110 transition-all">
+            <i data-lucide="volume-2" class="w-5 h-5 text-white group-hover:text-star-gold"></i>
+        </button>
+    </div>
+
+    <!-- === INTRO CURTAIN === -->
+    <div id="intro-curtain" class="curtain-container">
+        <div class="curtain-panel curtain-top border-b border-star-gold/20">
+            <div class="text-center p-6">
+                <p class="font-display tracking-[0.5em] text-star-gold text-[10px] uppercase mb-4 animate-pulse">A Place Further Than The Universe</p>
+                <h1 class="font-jp-brush text-5xl md:text-7xl mb-2 text-white">Syahrul & Alya</h1>
+            </div>
+        </div>
+        <div class="curtain-panel curtain-bottom border-t border-star-gold/20">
+            <button onclick="enterExperience()" class="group px-12 py-4 glass-panel rounded-full overflow-hidden relative">
+                <span class="relative z-10 font-display tracking-widest text-sm font-bold group-hover:text-star-gold transition-colors uppercase">Watch The Dream</span>
+                <div class="absolute inset-0 bg-white/10 translate-y-full group-hover:translate-y-0 transition-transform"></div>
+            </button>
+        </div>
+    </div>
+
+    <!-- === MAIN CONTENT === -->
+    <main class="relative z-10 min-h-screen flex flex-col items-center pt-20 pb-24 px-6 overflow-hidden">
+        <div class="kanji-bg">運命の赤い糸</div>
+        
+        <!-- Cinematic Title Section -->
+        <header class="text-center mb-20">
+            <p class="font-display text-star-gold/80 tracking-[0.3em] text-xs uppercase mb-6 animate-wind">In This Corner of the World</p>
+            <div class="relative inline-block">
+                <h1 class="font-jp-brush text-7xl md:text-9xl text-white drop-shadow-[0_0_15px_rgba(255,255,255,0.5)]">Syahrul</h1>
+                <div class="absolute -right-8 top-1/2 -translate-y-1/2">
+                    <span class="font-jp-serif italic text-4xl text-star-gold">&</span>
+                </div>
+            </div>
+            <h1 class="font-jp-brush text-7xl md:text-9xl text-white block mt-4 drop-shadow-[0_0_15px_rgba(255,255,255,0.5)]">Alya</h1>
+            
+            <div class="mt-12 flex items-center justify-center gap-6">
+                <div class="h-px w-12 bg-white/30"></div>
+                <p class="font-display text-xl font-light tracking-widest">20 . 12 . 2026</p>
+                <div class="h-px w-12 bg-white/30"></div>
+            </div>
+        </header>
+
+        <!-- Gallery Section (New) -->
+        <section class="w-screen mb-24 overflow-hidden film-strip">
+            <div class="flex gap-6 px-12 animate-scroll-horizontal py-4 cursor-grab overflow-x-auto no-scrollbar" style="scroll-snap-type: x mandatory;">
+                <!-- Mock Image Placeholders -->
+                <div class="min-w-[300px] h-[450px] bg-white/10 rounded-2xl overflow-hidden border border-white/20 relative group">
+                    <div class="absolute inset-0 flex items-center justify-center text-white/20 italic font-jp-serif">Moment I</div>
+                </div>
+                <div class="min-w-[400px] h-[450px] bg-white/10 rounded-2xl overflow-hidden border border-white/20 relative">
+                    <div class="absolute inset-0 flex items-center justify-center text-white/20 italic font-jp-serif">Moment II</div>
+                </div>
+                <div class="min-w-[300px] h-[450px] bg-white/10 rounded-2xl overflow-hidden border border-white/20 relative">
+                    <div class="absolute inset-0 flex items-center justify-center text-white/20 italic font-jp-serif">Moment III</div>
+                </div>
+                <div class="min-w-[350px] h-[450px] bg-white/10 rounded-2xl overflow-hidden border border-white/20 relative">
+                    <div class="absolute inset-0 flex items-center justify-center text-white/20 italic font-jp-serif">Moment IV</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- The "Invitation Card" -->
+        <div class="w-full max-w-2xl glass-panel rounded-3xl p-8 md:p-12 relative overflow-hidden mb-12">
+            <div class="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-transparent via-star-gold to-transparent"></div>
+            
+            <div class="text-center mb-12">
+                <p class="font-jp-serif text-star-gold text-lg mb-4">誠にありがとうございます</p>
+                <p class="font-display text-sm tracking-widest text-white/70 mb-8 italic">"Two stars aligned in the vastness of the sky"</p>
+                <p class="font-body text-lg leading-relaxed font-light italic">
+                    "5 Centimeters per second... that's the speed at which cherry blossoms fall. But today, time stands still for us."
+                </p>
+            </div>
+
+            <!-- Couple Profile -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-12 items-center mb-16">
+                <div class="text-center space-y-4">
+                    <h3 class="font-jp-brush text-4xl text-star-gold">Syahrul Munir</h3>
+                    <p class="text-xs font-display tracking-widest text-white/50 uppercase">Anakanda Lelaki Sobri</p>
+                </div>
+                <div class="text-center space-y-4">
+                    <h3 class="font-jp-brush text-4xl text-star-gold">Nur Alya Imanina</h3>
+                    <p class="text-xs font-display tracking-widest text-white/50 uppercase">Anakanda Perempuan [Nama]</p>
+                </div>
+            </div>
+
+            <!-- RSVP Action -->
+            <div class="space-y-4 mb-12">
+                <button onclick="toggleModal('rsvp-modal')" class="flex items-center justify-center w-full py-5 bg-star-gold text-black font-display font-black tracking-[0.2em] rounded-xl hover:bg-white hover:scale-[1.02] transition-all shadow-[0_0_20px_rgba(247,215,148,0.4)]">
+                    CONFIRM YOUR ARRIVAL
+                </button>
+                <div class="flex gap-4">
+                    <a href="https://wa.me/601129809518" class="flex-1 py-4 glass-panel rounded-xl text-center text-xs font-display tracking-widest hover:bg-white/10 transition uppercase">WhatsApp</a>
+                    <a href="#" class="flex-1 py-4 glass-panel rounded-xl text-center text-xs font-display tracking-widest hover:bg-white/10 transition uppercase">Calendar</a>
+                </div>
+            </div>
+
+            <!-- Countdown -->
+            <div class="flex justify-around items-center mb-16 px-4">
+                <div class="text-center">
+                    <span id="d" class="text-4xl font-display font-extrabold text-star-gold">00</span>
+                    <p class="text-[10px] tracking-widest text-white/40 uppercase">Days</p>
+                </div>
+                <div class="h-8 w-px bg-white/20"></div>
+                <div class="text-center">
+                    <span id="h" class="text-4xl font-display font-extrabold text-star-gold">00</span>
+                    <p class="text-[10px] tracking-widest text-white/40 uppercase">Hours</p>
+                </div>
+                <div class="h-8 w-px bg-white/20"></div>
+                <div class="text-center">
+                    <span id="m" class="text-4xl font-display font-extrabold text-star-gold">00</span>
+                    <p class="text-[10px] tracking-widest text-white/40 uppercase">Mins</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- NEW SECTION: TIMELINE -->
+        <section class="w-full max-w-2xl mb-24 px-4">
+            <h2 class="font-jp-brush text-4xl text-center text-star-gold mb-12">The Promised Timeline / 物語</h2>
+            <div class="relative border-l border-star-gold/30 ml-4 space-y-12 pb-8">
+                <div class="relative pl-8 group">
+                    <div class="absolute -left-1.5 top-1.5 w-3 h-3 bg-star-gold rounded-full shadow-[0_0_10px_#F7D794] group-hover:scale-150 transition-transform"></div>
+                    <p class="font-display text-xs text-star-gold tracking-widest mb-1">AUGUST 2022</p>
+                    <h4 class="font-jp-serif text-xl mb-2">The Encounter</h4>
+                    <p class="text-white/60 text-sm leading-relaxed">Where two paths crossed under a sudden summer rain. A simple hello that changed everything.</p>
+                </div>
+                <div class="relative pl-8 group">
+                    <div class="absolute -left-1.5 top-1.5 w-3 h-3 bg-star-gold rounded-full shadow-[0_0_10px_#F7D794] group-hover:scale-150 transition-transform"></div>
+                    <p class="font-display text-xs text-star-gold tracking-widest mb-1">JANUARY 2024</p>
+                    <h4 class="font-jp-serif text-xl mb-2">The Engagement</h4>
+                    <p class="text-white/60 text-sm leading-relaxed">Two families became one as we promised to walk the same path together, no matter the distance.</p>
+                </div>
+                <div class="relative pl-8 group">
+                    <div class="absolute -left-1.5 top-1.5 w-3 h-3 bg-star-gold rounded-full shadow-[0_0_10px_#F7D794] group-hover:scale-150 transition-transform"></div>
+                    <p class="font-display text-xs text-star-gold tracking-widest mb-1">DECEMBER 2026</p>
+                    <h4 class="font-jp-serif text-xl mb-2">The Promised Place</h4>
+                    <p class="text-white/60 text-sm leading-relaxed">Our final destination, and our new beginning.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- NEW SECTION: GIFT/ANGPOW (E-Salam) -->
+        <section class="w-full max-w-2xl mb-24 text-center">
+            <div class="glass-panel rounded-3xl p-10 relative overflow-hidden">
+                <div class="absolute -right-10 -top-10 text-white/5 rotate-12">
+                    <i data-lucide="gift" class="w-40 h-40"></i>
+                </div>
+                <h2 class="font-jp-brush text-4xl text-star-gold mb-4 uppercase tracking-wider">E-Salam / 贈り物</h2>
+                <p class="text-sm text-white/60 mb-8 font-light italic tracking-wide">"Your presence is our greatest gift. However, for those who wish to share a token of love:"</p>
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div class="p-6 bg-white/5 rounded-2xl border border-white/10 group hover:border-star-gold/50 transition-colors">
+                        <p class="text-xs tracking-widest text-star-gold mb-1">MAYBANK</p>
+                        <p class="text-lg font-display font-bold">1234 5678 9012</p>
+                        <p class="text-[10px] text-white/40 mt-2">SYAHRUL MUNIR</p>
+                    </div>
+                    <div class="p-6 bg-white/5 rounded-2xl border border-white/10 group hover:border-star-gold/50 transition-colors">
+                        <p class="text-xs tracking-widest text-star-gold mb-1">CIMB BANK</p>
+                        <p class="text-lg font-display font-bold">8888 7777 6666</p>
+                        <p class="text-[10px] text-white/40 mt-2">NUR ALYA IMANINA</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- GUESTBOOK -->
+        <section class="w-full max-w-2xl glass-panel rounded-3xl p-8 mb-24">
+            <h2 class="font-jp-brush text-4xl text-center text-star-gold mb-8">Wishes / 願い</h2>
+            <div class="space-y-6 mb-8 max-h-80 overflow-y-auto pr-2 custom-scrollbar" id="wishes-container">
+                <div class="bg-white/5 p-5 rounded-2xl border border-white/5 relative overflow-hidden">
+                    <div class="absolute right-4 top-4 opacity-5"><i data-lucide="quote"></i></div>
+                    <p class="text-star-gold text-xs font-bold mb-1 tracking-widest">Ahmad Zaki</p>
+                    <p class="text-sm italic text-white/80 leading-relaxed">"Tahniah Syahrul & Alya! Semoga berkekalan hingga ke Jannah. Cinematic gila invite ni, rasa macam tengah tengok movie Shinkai!"</p>
+                </div>
+            </div>
+            
+            <form id="wish-form" class="space-y-4">
+                <input type="text" id="wish-name" placeholder="Your Name" class="w-full bg-black/20 border border-white/10 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-star-gold transition">
+                <textarea id="wish-text" placeholder="Leave a wish for the couple..." rows="3" class="w-full bg-black/20 border border-white/10 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-star-gold transition"></textarea>
+                <button type="button" onclick="addWish()" class="w-full py-4 bg-white/10 hover:bg-star-gold hover:text-black border border-white/20 rounded-xl text-xs font-display font-bold tracking-[0.3em] transition-all">POST MESSAGE</button>
+            </form>
+        </section>
+
+        <footer class="mt-20 text-center pb-20">
+            <div class="flex items-center justify-center gap-3 mb-4 opacity-40">
+                <div class="h-px w-8 bg-white"></div>
+                <i data-lucide="heart" class="w-4 h-4 animate-pulse"></i>
+                <div class="h-px w-8 bg-white"></div>
+            </div>
+            <p class="font-display text-[9px] tracking-[0.4em] uppercase text-star-gold/60">Our Promised Place • December 2026</p>
+            <p class="font-jp-serif text-[10px] mt-2 opacity-30 italic">Developed under the stars.</p>
+        </footer>
+    </main>
+
+    <!-- RSVP MODAL -->
+    <div id="rsvp-modal" class="fixed inset-0 z-[200] flex items-center justify-center bg-black/80 p-6 opacity-0 visibility-hidden transition-all duration-500 scale-95 pointer-events-none">
+        <div class="w-full max-w-lg glass-panel rounded-3xl p-8 relative">
+            <button onclick="toggleModal('rsvp-modal')" class="absolute top-6 right-6 text-white/40 hover:text-white transition">
+                <i data-lucide="x"></i>
+            </button>
+            <h3 class="font-jp-brush text-3xl text-star-gold mb-6">Attendance / 出席</h3>
+            <div class="space-y-6">
+                <div>
+                    <label class="text-[10px] tracking-widest text-white/40 uppercase block mb-2">Guest Name</label>
+                    <input type="text" class="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 focus:border-star-gold transition focus:outline-none">
+                </div>
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="text-[10px] tracking-widest text-white/40 uppercase block mb-2">Pax</label>
+                        <select class="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 focus:border-star-gold transition focus:outline-none">
+                            <option value="1">1 Person</option>
+                            <option value="2">2 Persons</option>
+                            <option value="3">3 Persons</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="text-[10px] tracking-widest text-white/40 uppercase block mb-2">Status</label>
+                        <select class="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 focus:border-star-gold transition focus:outline-none">
+                            <option value="yes">Will Attend</option>
+                            <option value="no">Cannot Attend</option>
+                        </select>
+                    </div>
+                </div>
+                <button class="w-full py-4 bg-star-gold text-black font-display font-bold tracking-widest rounded-xl hover:bg-white transition-all shadow-lg">SEND RSVP</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        lucide.createIcons();
+
+        // 1. Enter Experience
+        function enterExperience() {
+            const curtain = document.body;
+            const bgMusic = document.getElementById('bg-music');
+            curtain.classList.add('doors-open');
+            bgMusic.play().catch(e => console.log('Music play blocked.'));
+            
+            setTimeout(() => {
+                const curtainEl = document.getElementById('intro-curtain');
+                if(curtainEl) curtainEl.style.display = 'none';
+            }, 2000);
+
+            startSakura();
+        }
+
+        // 2. Sakura Effect
+        function startSakura() {
+            const container = document.getElementById('petal-container');
+            const petalCount = 20;
+
+            for (let i = 0; i < petalCount; i++) {
+                createPetal(container);
+            }
+        }
+
+        function createPetal(container) {
+            const petal = document.createElement('div');
+            petal.className = 'petal animate-fall';
+            
+            const size = Math.random() * 10 + 5 + 'px';
+            petal.style.width = size;
+            petal.style.height = size;
+            petal.style.left = Math.random() * 100 + 'vw';
+            petal.style.animationDelay = Math.random() * 10 + 's';
+            petal.style.animationDuration = Math.random() * 5 + 7 + 's';
+            petal.style.opacity = Math.random();
+            
+            container.appendChild(petal);
+            
+            petal.addEventListener('animationiteration', () => {
+                petal.style.left = Math.random() * 100 + 'vw';
+            });
+        }
+
+        // 3. Modal Toggle
+        function toggleModal(id) {
+            const modal = document.getElementById(id);
+            modal.classList.toggle('modal-active');
+            modal.style.pointerEvents = modal.classList.contains('modal-active') ? 'auto' : 'none';
+        }
+
+        // 4. Guestbook Interaction
+        function addWish() {
+            const name = document.getElementById('wish-name').value;
+            const text = document.getElementById('wish-text').value;
+            if(!name || !text) return;
+
+            const container = document.getElementById('wishes-container');
+            const wishEl = document.createElement('div');
+            wishEl.className = 'bg-white/5 p-5 rounded-2xl border border-star-gold/20 relative overflow-hidden animate-pulse-slow';
+            wishEl.innerHTML = `
+                <div class="absolute right-4 top-4 opacity-5"><i data-lucide="quote"></i></div>
+                <p class="text-star-gold text-xs font-bold mb-1 tracking-widest">${name}</p>
+                <p class="text-sm italic text-white/80 leading-relaxed">${text}</p>
+            `;
+            container.prepend(wishEl);
+            document.getElementById('wish-name').value = '';
+            document.getElementById('wish-text').value = '';
+            lucide.createIcons();
+            
+            container.scrollTop = 0;
+        }
+
+        // 5. Music Toggle
+        const musicBtn = document.getElementById('music-toggle');
+        const bgMusic = document.getElementById('bg-music');
+        
+        musicBtn.addEventListener('click', () => {
+            if (bgMusic.paused) {
+                bgMusic.play();
+                musicBtn.innerHTML = '<i data-lucide="volume-2" class="w-5 h-5 text-white"></i>';
+            } else {
+                bgMusic.pause();
+                musicBtn.innerHTML = '<i data-lucide="volume-x" class="w-5 h-5 text-white/50"></i>';
+            }
+            lucide.createIcons();
+        });
+
+        // 6. Countdown Timer
+        const weddingDate = new Date("Dec 20, 2026 10:00:00").getTime();
+        setInterval(() => {
+            const now = new Date().getTime();
+            const distance = weddingDate - now;
+            if (distance > 0) {
+                document.getElementById('d').innerText = String(Math.floor(distance / (1000 * 60 * 60 * 24))).padStart(2, '0');
+                document.getElementById('h').innerText = String(Math.floor((distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60))).padStart(2, '0');
+                document.getElementById('m').innerText = String(Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60))).padStart(2, '0');
+            }
+        }, 1000);
+
+        // 7. Parallax effect for bg
+        window.addEventListener('mousemove', (e) => {
+            const moveX = (e.clientX - window.innerWidth / 2) * 0.01;
+            const moveY = (e.clientY - window.innerHeight / 2) * 0.01;
+            document.querySelector('.anime-bg').style.transform = `translate(${moveX}px, ${moveY}px) scale(1.05)`;
+        });
+    </script>
+</body>
+</html>
